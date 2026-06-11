@@ -207,6 +207,19 @@
         text-align: left;
         cursor: pointer;
         font-size: 13px;
+        border-bottom: 1px solid #2a2a2a;
+        transition: all 0.2s;
+      " onmouseover="this.style.background='rgba(71, 217, 111, 0.15)'; this.style.color='#47d96f'" onmouseout="this.style.background='transparent'; this.style.color='#888'">
+      </button>
+      <button id="btn-install" style="
+        width: 100%;
+        padding: 10px 12px;
+        background: transparent;
+        border: none;
+        color: #888;
+        text-align: left;
+        cursor: pointer;
+        font-size: 13px;
         transition: all 0.2s;
       " onmouseover="this.style.background='rgba(71, 217, 111, 0.15)'; this.style.color='#47d96f'" onmouseout="this.style.background='transparent'; this.style.color='#888'">
       </button>
@@ -219,6 +232,15 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW registration failed:', err));
     }
+
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      window.deferredPrompt = e;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      window.deferredPrompt = null;
+    });
   </script>
 </body>
 </html>
