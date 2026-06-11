@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#121212">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="description" content="KindHabit — the most forgiving habit tracker">
@@ -23,7 +24,8 @@
     <header class="app-header">
       <div class="header-row">
         <h1 class="app-title"><img src="icon-192.png" alt="KindHabit" style="width: 64px; height: 64px; margin-right: 12px; vertical-align: middle;">KindHabit</h1>
-        <select id="lang-select" class="lang-select"></select>
+        <label for="lang-select" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0);">Language</label>
+        <select id="lang-select" class="lang-select" aria-label="Language"></select>
       </div>
       <p id="daily-quote" class="daily-quote"></p>
     </header>
@@ -73,7 +75,7 @@
   </div>
 
   <!-- ===== ADD HABIT MODAL ===== -->
-  <div id="modal-add" class="modal-overlay" aria-hidden="true">
+  <div id="modal-add" class="modal-overlay" aria-hidden="true" role="dialog" aria-labelledby="modal-title">
     <div class="modal-card">
       <div class="modal-top">
         <h2 id="modal-title" class="modal-heading">New Habit</h2>
@@ -108,7 +110,7 @@
   </div>
 
   <!-- ===== PREMIUM MODAL ===== -->
-  <div id="modal-premium" class="modal-overlay modal-premium-overlay" aria-hidden="true">
+  <div id="modal-premium" class="modal-overlay modal-premium-overlay" aria-hidden="true" role="dialog" aria-labelledby="premium-title">
     <div class="modal-card premium-card">
       <button class="btn-close premium-close" id="btn-premium-close">✕</button>
 
@@ -135,7 +137,7 @@
   </div>
 
   <!-- ===== CONFIRM DELETE MODAL ===== -->
-  <div id="modal-confirm" class="modal-overlay" aria-hidden="true">
+  <div id="modal-confirm" class="modal-overlay" aria-hidden="true" role="dialog" aria-labelledby="confirm-title">
     <div class="modal-card confirm-card">
       <div class="confirm-icon">🗑</div>
       <h2 id="confirm-title" class="confirm-title">Delete habit?</h2>
@@ -229,18 +231,50 @@
 
   <script src="kh.js"></script>
   <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW registration failed:', err));
+    // Check if PWA-capable
+    const isHttps = window.location.protocol === 'https:' || window.location.hostname === 'localhost';
+    const hasSW = 'serviceWorker' in navigator;
+    const hasManifest = document.querySelector('link[rel="manifest"]') !== null;
+
+    console.log('🔍 PWA Capability Check:', {
+      https_or_localhost: isHttps,
+      service_worker_available: hasSW,
+      manifest_linked: hasManifest,
+      user_agent: navigator.userAgent.substring(0, 100)
+    });
+
+    // Register Service Worker for offline support
+    if (hasSW) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => {
+            console.log('✅ Service Worker registered successfully');
+            // Check for updates periodically
+            setInterval(() => reg.update(), 3600000); // 1 hour
+          })
+          .catch(err => console.warn('⚠️ SW registration failed:', err.message));
+      });
     }
 
+    // Handle PWA install prompt
+    let installPrompt = null;
     window.addEventListener('beforeinstallprompt', e => {
       e.preventDefault();
-      window.deferredPrompt = e;
+      installPrompt = e;
+      window.deferredPrompt = e; // For backward compatibility
+      console.log('📱 Install prompt captured - PWA installation is available!');
     });
 
     window.addEventListener('appinstalled', () => {
+      console.log('✅ PWA successfully installed on device');
+      installPrompt = null;
       window.deferredPrompt = null;
     });
+
+    // Listen for when the app is launched
+    if (window.matchMedia('(display-mode: standalone)').matches) {
+      console.log('🚀 App is running in standalone mode (installed)');
+    }
   </script>
 </body>
 </html>

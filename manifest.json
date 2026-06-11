@@ -8,6 +8,7 @@
   "background_color": "#121212",
   "theme_color": "#47d96f",
   "orientation": "portrait-primary",
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "icon-180.png",
