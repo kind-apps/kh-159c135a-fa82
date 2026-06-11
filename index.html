@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#121212">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="description" content="KindHabit — the most forgiving habit tracker">
+  <meta name="manifest" content="manifest.json">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <title>KindHabit</title>
+  <link rel="stylesheet" href="kh.css">
+</head>
+<body>
+
+  <!-- ===== MAIN APP ===== -->
+  <div id="app" class="app-container">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-row">
+        <h1 class="app-title"><img src="icon-192.png" alt="KindHabit" style="width: 64px; height: 64px; margin-right: 12px; vertical-align: middle;">KindHabit</h1>
+        <select id="lang-select" class="lang-select"></select>
+      </div>
+      <p id="daily-quote" class="daily-quote"></p>
+    </header>
+
+    <!-- Balance Bar -->
+    <div class="balance-section">
+      <div class="balance-meta">
+        <span id="balance-label" class="balance-label-text">Balance</span>
+        <span id="balance-pct" class="balance-pct">50%</span>
+      </div>
+      <div class="balance-track">
+        <div id="balance-fill" class="balance-fill"></div>
+      </div>
+    </div>
+
+    <!-- Share Button -->
+    <div class="share-row">
+      <button id="btn-share" class="btn-share">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"></circle>
+          <circle cx="6" cy="12" r="3"></circle>
+          <circle cx="18" cy="19" r="3"></circle>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+        </svg>
+        <span id="btn-share-label">Share my Balance</span>
+      </button>
+    </div>
+
+    <!-- Habit Cards -->
+    <main class="habits-main">
+      <div id="habits-list"></div>
+      <div id="empty-state" class="empty-state">
+        <div class="empty-icon">🌱</div>
+        <p id="empty-text">No habits yet. Add your first one!</p>
+      </div>
+    </main>
+
+    <!-- Add Habit Button (fixed at bottom) -->
+    <div class="fab-wrap">
+      <button id="btn-add" class="btn-add">
+        <span class="btn-add-plus">+</span>
+        <span id="btn-add-label">Add Habit</span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ===== ADD HABIT MODAL ===== -->
+  <div id="modal-add" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h2 id="modal-title" class="modal-heading">New Habit</h2>
+        <button class="btn-close" id="btn-modal-close">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label id="lbl-name" class="form-label">Habit name</label>
+        <input id="inp-name" type="text" class="form-input" placeholder="e.g. Exercise" autocomplete="off">
+      </div>
+
+      <div class="form-group">
+        <label id="lbl-min" class="form-label level-min-lbl">Plan B</label>
+        <input id="inp-min" type="text" class="form-input" placeholder="e.g. Just put on sneakers" autocomplete="off">
+      </div>
+
+      <div class="form-group">
+        <label id="lbl-norm" class="form-label level-norm-lbl">Normal</label>
+        <input id="inp-norm" type="text" class="form-input" placeholder="e.g. Walk 5,000 steps" autocomplete="off">
+      </div>
+
+      <div class="form-group">
+        <label id="lbl-max" class="form-label level-max-lbl">Superman</label>
+        <input id="inp-max" type="text" class="form-input" placeholder="e.g. Full workout" autocomplete="off">
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-back" class="btn-secondary">Back</button>
+        <button id="btn-save" class="btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PREMIUM MODAL ===== -->
+  <div id="modal-premium" class="modal-overlay modal-premium-overlay" aria-hidden="true">
+    <div class="modal-card premium-card">
+      <button class="btn-close premium-close" id="btn-premium-close">✕</button>
+
+      <div class="premium-icon">☕</div>
+      <h2 id="premium-title" class="premium-title">KindHabit Premium</h2>
+      <p id="premium-desc" class="premium-desc">
+        You've reached the free limit (2 habits). Unlock unlimited access and support an independent developer. No subscriptions. One payment, forever.
+      </p>
+
+      <button id="btn-buy" class="btn-buy">
+        <span id="btn-buy-label">Buy for $4.99</span>
+      </button>
+
+      <!-- Key activation block -->
+      <div class="activation-section">
+        <p id="lbl-already" class="activation-hint">Already purchased? Enter your order ID:</p>
+        <input id="inp-key" type="text" class="form-input key-input" placeholder="KindHabit-XXXXXXXXXX-XXXXX" autocomplete="off" spellcheck="false">
+        <p id="key-error" class="key-error"></p>
+        <button id="btn-activate" class="btn-activate">
+          <span id="btn-activate-label">Activate</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CONFIRM DELETE MODAL ===== -->
+  <div id="modal-confirm" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card confirm-card">
+      <div class="confirm-icon">🗑</div>
+      <h2 id="confirm-title" class="confirm-title">Delete habit?</h2>
+      <p id="confirm-habit-name" class="confirm-habit-name"></p>
+      <p id="confirm-msg" class="confirm-msg">All history for this habit will be lost.</p>
+      <div class="confirm-footer">
+        <button id="btn-confirm-no" class="btn-secondary btn-confirm-no">Cancel</button>
+        <button id="btn-confirm-yes" class="btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SUCCESS OVERLAY ===== -->
+  <div id="success-overlay" class="success-overlay">
+    <div class="success-content">
+      <div class="success-check">✓</div>
+      <p id="success-msg" class="success-msg">Premium activated!</p>
+    </div>
+  </div>
+
+  <!-- ===== DATA MENU ===== -->
+  <div style="position: fixed; bottom: 12px; left: 12px; z-index: 100;">
+    <button id="btn-data-menu" title="Data" style="
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: rgba(71, 217, 111, 0.1);
+      border: 1px solid #47d96f;
+      color: #47d96f;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    " onmouseover="this.style.background='rgba(71, 217, 111, 0.2)'" onmouseout="this.style.background='rgba(71, 217, 111, 0.1)'">
+      ⚙️
+    </button>
+    <div id="data-menu-popup" style="
+      display: none;
+      position: absolute;
+      bottom: 50px;
+      left: 0;
+      background: #1a1a1a;
+      border: 1px solid #47d96f;
+      border-radius: 8px;
+      overflow: hidden;
+      min-width: 140px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    ">
+      <button id="btn-export" style="
+        width: 100%;
+        padding: 10px 12px;
+        background: transparent;
+        border: none;
+        color: #888;
+        text-align: left;
+        cursor: pointer;
+        font-size: 13px;
+        border-bottom: 1px solid #2a2a2a;
+        transition: all 0.2s;
+      " onmouseover="this.style.background='rgba(71, 217, 111, 0.15)'; this.style.color='#47d96f'" onmouseout="this.style.background='transparent'; this.style.color='#888'">
+      </button>
+      <button id="btn-import" style="
+        width: 100%;
+        padding: 10px 12px;
+        background: transparent;
+        border: none;
+        color: #888;
+        text-align: left;
+        cursor: pointer;
+        font-size: 13px;
+        transition: all 0.2s;
+      " onmouseover="this.style.background='rgba(71, 217, 111, 0.15)'; this.style.color='#47d96f'" onmouseout="this.style.background='transparent'; this.style.color='#888'">
+      </button>
+    </div>
+    <input id="import-file-input" type="file" accept=".json" style="display: none;">
+  </div>
+
+  <script src="kh.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW registration failed:', err));
+    }
+  </script>
+</body>
+</html>
